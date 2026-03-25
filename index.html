@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Космодиссея — Тест на личность</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Raleway:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #e8c97a;
+    --gold-light: #f5e0a0;
+    --blue-deep: #0a0d1a;
+    --blue-mid: #111827;
+    --blue-accent: #1e3a5f;
+    --purple: #6b3fa0;
+    --purple-light: #9d6fd4;
+    --teal: #2ec4b6;
+    --teal-light: #7de8e0;
+    --white: #f0f4ff;
+    --gray: #8899bb;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Raleway', sans-serif;
+    background: var(--blue-deep);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ---- STARS ---- */
+  #stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: white;
+    animation: twinkle var(--dur) ease-in-out infinite alternate;
+  }
+  @keyframes twinkle {
+    from { opacity: var(--min-op); transform: scale(1); }
+    to   { opacity: var(--max-op); transform: scale(1.4); }
+  }
+  .nebula {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .nebula-1 { width: 600px; height: 600px; background: radial-gradient(circle, rgba(107,63,160,0.18) 0%, transparent 70%); top: -100px; right: -100px; }
+  .nebula-2 { width: 500px; height: 500px; background: radial-gradient(circle, rgba(30,58,95,0.25) 0%, transparent 70%); bottom: 100px; left: -100px; }
+  .nebula-3 { width: 400px; height: 400px; background: radial-gradient(circle, rgba(46,196,182,0.08) 0%, transparent 70%); top: 50%; left: 50%; transform: translate(-50%,-50%); }
+
+  /* ---- SCREENS ---- */
+  .screen {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+  .screen.active { display: flex; }
+
+  /* ---- INTRO ---- */
+  .logo-line {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 6px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    opacity: 0.8;
+  }
+  .main-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(32px, 6vw, 64px);
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.15;
+    background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 40%, var(--teal-light) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+  }
+  .sub-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(14px, 2.5vw, 20px);
+    color: var(--teal-light);
+    letter-spacing: 3px;
+    margin-bottom: 40px;
+    opacity: 0.9;
+  }
+  .intro-desc {
+    max-width: 560px;
+    text-align: center;
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--gray);
+    margin-bottom: 50px;
+  }
+  .intro-desc span {
+    color: var(--gold-light);
+    font-weight: 600;
+  }
+
+  /* ---- CARD (quiz box) ---- */
+  .card {
+    background: linear-gradient(145deg, rgba(17,24,39,0.95) 0%, rgba(10,13,26,0.98) 100%);
+    border: 1px solid rgba(232,201,122,0.2);
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 700px;
+    width: 100%;
+    box-shadow: 0 0 60px rgba(107,63,160,0.15), 0 0 20px rgba(46,196,182,0.05);
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), var(--teal), transparent);
+  }
+
+  /* ---- PROGRESS ---- */
+  .progress-wrap {
+    margin-bottom: 28px;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--gray);
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    font-family: 'Cinzel', serif;
+  }
+  .progress-meta span:last-child { color: var(--gold); }
+  .progress-bar-bg {
+    height: 3px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--purple-light), var(--teal));
+    border-radius: 3px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* ---- QUESTION ---- */
+  .question-num {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--teal);
+    margin-bottom: 14px;
+    text-transform: uppercase;
+  }
+  .question-text {
+    font-size: clamp(16px, 2.5vw, 20px);
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--white);
+    margin-bottom: 32px;
+    min-height: 70px;
+  }
+
+  /* ---- OPTIONS ---- */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .option-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(232,201,122,0.15);
+    border-radius: 12px;
+    padding: 16px 22px;
+    color: var(--white);
+    font-family: 'Raleway', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    line-height: 1.5;
+    position: relative;
+    overflow: hidden;
+  }
+  .option-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(232,201,122,0.06), rgba(46,196,182,0.04));
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .option-btn:hover {
+    border-color: rgba(232,201,122,0.5);
+    background: rgba(232,201,122,0.06);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(232,201,122,0.1);
+  }
+  .option-btn:hover::before { opacity: 1; }
+  .option-btn.selected {
+    border-color: var(--teal);
+    background: rgba(46,196,182,0.1);
+    box-shadow: 0 0 20px rgba(46,196,182,0.2);
+  }
+  .option-letter {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* ---- NEXT BUTTON ---- */
+  .btn-next {
+    margin-top: 28px;
+    background: linear-gradient(135deg, rgba(107,63,160,0.6), rgba(46,196,182,0.5));
+    border: 1px solid rgba(46,196,182,0.4);
+    border-radius: 50px;
+    padding: 14px 44px;
+    color: var(--white);
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .btn-next.visible {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .btn-next:hover {
+    background: linear-gradient(135deg, rgba(107,63,160,0.9), rgba(46,196,182,0.8));
+    box-shadow: 0 0 30px rgba(46,196,182,0.3);
+    transform: translateY(-2px);
+  }
+
+  /* ---- BIG START BUTTON ---- */
+  .btn-start {
+    background: linear-gradient(135deg, var(--purple) 0%, var(--blue-accent) 50%, rgba(46,196,182,0.7) 100%);
+    border: 1px solid rgba(232,201,122,0.4);
+    border-radius: 50px;
+    padding: 18px 60px;
+    color: var(--white);
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    letter-spacing: 4px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+  }
+  .btn-start:hover {
+    box-shadow: 0 0 40px rgba(107,63,160,0.5), 0 0 20px rgba(46,196,182,0.3);
+    transform: translateY(-3px);
+  }
+
+  /* ---- DIVIDER ---- */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 32px 0;
+  }
+  .divider-line { flex: 1; height: 1px; background: rgba(232,201,122,0.15); }
+  .divider-icon { color: var(--gold); font-size: 14px; opacity: 0.6; }
+
+  /* ---- RESULT ---- */
+  .result-badge {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 5px;
+    color: var(--teal);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .result-type {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(24px, 5vw, 42px);
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--teal-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-align: center;
+    line-height: 1.2;
+    margin-bottom: 28px;
+  }
+  .result-divider {
+    width: 80px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 0 auto 28px;
+  }
+  .result-traits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 28px;
+  }
+  .trait-tag {
+    background: rgba(232,201,122,0.08);
+    border: 1px solid rgba(232,201,122,0.25);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 13px;
+    color: var(--gold-light);
+    font-weight: 500;
+  }
+  .result-desc {
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--gray);
+    text-align: center;
+    max-width: 520px;
+    margin: 0 auto 32px;
+  }
+  .result-desc strong { color: var(--white); font-weight: 600; }
+  .btn-retry {
+    background: transparent;
+    border: 1px solid rgba(232,201,122,0.35);
+    border-radius: 50px;
+    padding: 13px 40px;
+    color: var(--gold);
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: block;
+    margin: 0 auto;
+  }
+  .btn-retry:hover {
+    background: rgba(232,201,122,0.08);
+    box-shadow: 0 0 20px rgba(232,201,122,0.15);
+  }
+
+  /* ---- STARS SCORE ---- */
+  .score-stars {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+  .score-star {
+    width: 10px; height: 10px;
+    background: var(--gold);
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    animation: starPop 0.4s ease backwards;
+  }
+  @keyframes starPop {
+    from { transform: scale(0) rotate(-30deg); opacity: 0; }
+    to   { transform: scale(1) rotate(0); opacity: 1; }
+  }
+
+  /* ---- LOADING ---- */
+  .loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+  .orbit {
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    border-top-color: var(--gold);
+    border-right-color: var(--teal);
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---- ANIMATIONS ---- */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { animation: fadeUp 0.6s ease backwards; }
+  .delay-1 { animation-delay: 0.15s; }
+  .delay-2 { animation-delay: 0.3s; }
+  .delay-3 { animation-delay: 0.45s; }
+  .delay-4 { animation-delay: 0.6s; }
+
+  @media (max-width: 600px) {
+    .card { padding: 28px 20px; }
+    .btn-start { padding: 16px 40px; font-size: 12px; }
+  }
+
+  /* Question transition */
+  .card.q-transition {
+    animation: qtrans 0.35s ease;
+  }
+  @keyframes qtrans {
+    0%   { opacity: 1; transform: translateY(0); }
+    40%  { opacity: 0; transform: translateY(-10px); }
+    60%  { opacity: 0; transform: translateY(10px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    animation: fadeUp 0.5s ease;
+  }
+</style>
+</head>
+<body>
+
+<!-- BACKGROUND -->
+<div id="stars"></div>
+<div class="nebula nebula-1"></div>
+<div class="nebula nebula-2"></div>
+<div class="nebula nebula-3"></div>
+
+<!-- INTRO SCREEN -->
+<div id="screen-intro" class="screen active">
+  <p class="logo-line fade-up">✦ Астральный Экспресс ✦</p>
+  <h1 class="main-title fade-up delay-1">КОСМОДИССЕЯ</h1>
+  <p class="sub-title fade-up delay-2">Тест на личность</p>
+  <p class="intro-desc fade-up delay-3">
+    Добро пожаловать, Первопроходец.<br><br>
+    Ответь на <span>50 вопросов</span> — и система определит, какой ты тип личности среди навигаторов Астрального Экспресса.<br><br>
+    Отвечай по первому ощущению. Без лишних раздумий.
+  </p>
+  <button class="btn-start fade-up delay-4" onclick="startQuiz()">✦ Начать путешествие ✦</button>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div id="screen-quiz" class="screen">
+  <div class="card" id="quiz-card">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span>ПЕРВОПРОХОДЕЦ</span>
+        <span id="prog-count">1 / 50</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="prog-bar" style="width:2%"></div>
+      </div>
+    </div>
+
+    <p class="question-num" id="q-num">ВОПРОС 01</p>
+    <p class="question-text" id="q-text">Загружается...</p>
+
+    <div class="options" id="options-wrap"></div>
+
+    <button class="btn-next" id="btn-next" onclick="nextQuestion()">
+      СЛЕДУЮЩИЙ ✦
+    </button>
+  </div>
+</div>
+
+<!-- LOADING SCREEN -->
+<div id="screen-loading" class="screen">
+  <div class="loading">
+    <div class="orbit"></div>
+    <p style="font-family:'Cinzel',serif; letter-spacing:3px; color:var(--gold); font-size:13px;">АНАЛИЗ ДАННЫХ...</p>
+    <p style="color:var(--gray); font-size:13px;">Система формирует твой отчёт</p>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="screen-result" class="screen">
+  <div class="card" style="text-align:center; max-width:620px;">
+    <p class="result-badge">✦ Отчёт Космодиссеи ✦</p>
+    <div class="result-icon" id="res-icon">⭐</div>
+    <p class="result-type" id="res-type">—</p>
+    <div class="result-divider"></div>
+    <div class="score-stars" id="res-stars"></div>
+    <div class="result-traits" id="res-traits"></div>
+    <p class="result-desc" id="res-desc">—</p>
+    <button class="btn-retry" onclick="retryQuiz()">↺ ПРОЙТИ СНОВА</button>
+  </div>
+</div>
+
+<script>
+// ===== STARS =====
+(function createStars() {
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 200; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    const minOp = (Math.random() * 0.3 + 0.1).toFixed(2);
+    const maxOp = (parseFloat(minOp) + Math.random() * 0.5 + 0.2).toFixed(2);
+    const dur = (Math.random() * 3 + 2).toFixed(1) + 's';
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      --dur:${dur}; --min-op:${minOp}; --max-op:${maxOp};
+      animation-delay:${(Math.random()*4).toFixed(1)}s;
+    `;
+    container.appendChild(s);
+  }
+})();
+
+// ===== QUESTIONS =====
+const questions = [
+  // 1-13
+  {q:"На тебя навесили скучное задание, которое терпеть не можешь, но надо сделать. Что предпримешь?", a:"Спокойно выполню — надо так надо", b:"Найду свой способ сделать это"},
+  {q:"Друг рассказал тебе секрет про общего знакомого и попросил молчать. А ты думаешь...", a:"Могила — ни слова никому", b:"За секреты надо платить, у меня есть прайс"},
+  {q:"Вы с другом спорите, куда вести собаку гулять. Что делаешь?", a:"Составим официальное соглашение о выгуле", b:"А может спросим у собаки?"},
+  {q:"Два умных человека в твоём окружении не могут поделить что-то. Как разрулишь?", a:"Зову всех на шашлыки — за едой помиримся", b:"Пусть дерутся — мне интересно посмотреть"},
+  {q:"Двое знакомых поссорились. Что сделаешь?", a:"Выслушаю каждого — вдруг кто-то прав", b:"Подолью масла в огонь — пусть выяснят всё окончательно"},
+  {q:"Тебя зовут на волонтёрство или субботник. В душе ты чувствуешь...", a:"Давно пора было навести порядок", b:"А почему нельзя просто нанять кого-нибудь?"},
+  {q:"Твой знакомый хочет изменить правила в своём коллективе, но он немного ненадёжен. Ты...", a:"Полностью поддержу его", b:"Подожду и посмотрю, как будет дальше"},
+  {q:"Слышишь, как коллега жалуется на работу, но всё равно делает её хорошо. Если бы ты был на его месте...", a:"Есть вещи, которые надо делать — и жизнь продолжается", b:"Наверное, стоило бы уйти и найти что-то лучше"},
+  {q:"Друг думает — брать ли деньги за то, чем раньше делился бесплатно. Что посоветуешь?", a:"Лучше не открывай этот ящик Пандоры", b:"Конечно бери — счастье денег стоит"},
+  {q:"Видишь, как кто-то тайно сломал общественный аппарат. Что делаешь?", a:"Сообщу куда нужно", b:"Честно говоря, это не моё дело"},
+  {q:"Видишь, как старшие дети обижают младших. Что сделаешь?", a:"Заставлю их прекратить", b:"Меня это не касается"},
+  {q:"Тебя попросили разобраться с нарушителем, а там оказался просто ребёнок, который балуется. Что делаешь?", a:"Возьму его с собой — пусть поможет", b:"Всё равно выпишу штраф — правила для всех"},
+  {q:"Один человек в группе постоянно создаёт проблемы, но пользуется авторитетом. Как поступишь?", a:"Сообщу старшему — пусть разбирается", b:"Сделаю вид, что ничего не происходит"},
+  // 14-25
+  {q:"Твоего друга несправедливо обвинили в том, чего он не делал. Как поможешь?", a:"Сразу подам официальную жалобу", b:"Попрошу нужного человека замолвить слово"},
+  {q:"Тебе дали важное задание, но по дороге встречаешь людей, которым нужна помощь. Что делаешь?", a:"Сначала помогу им — задание подождёт", b:"Не отвлекаюсь — задание важнее"},
+  {q:"Два незнакомых человека спорят из-за одного места или территории. Как разрулишь?", a:"Предложу обеим сторонам поговорить и найти компромисс", b:"Кто сильнее — тот и прав"},
+  {q:"Тебе предлагают хорошо заработать на сомнительном, но не запрещённом деле. Что сделаешь?", a:"Откажусь — это не по мне", b:"Деньги есть деньги, я в деле"},
+  {q:"Друг спрашивает: если бы он оказался в беде без денег — что бы ты сделал?", a:"Проблемы, которые решаются деньгами — не настоящие проблемы", b:"Я сам в похожей ситуации, чем смогу — помогу"},
+  {q:"Двое твоих друзей начали ругаться на публичном мероприятии. Что делаешь?", a:"Скажу им заткнуться — все смотрят", b:"Воспользуюсь моментом и схожу за едой"},
+  {q:"Подруга просит помочь ей соврать, чтобы избежать наказания. Что сделаешь?", a:"Лучше сдавайся — так честнее", b:"Ладно, помогу — если мне это выгодно"},
+  {q:"Видишь, что со знакомым обошлись несправедливо. Что делаешь?", a:"Встану на его сторону публично", b:"Скажу ему самому дать отпор"},
+  {q:"Ты застрял вместе с людьми без еды. Есть один возможный источник пищи — животное. Что делаешь?", a:"Нет, не буду его трогать", b:"Выживание — прежде всего"},
+  {q:"Знакомый хочет провести крутое мероприятие, но денег не хватает. Что посоветуешь?", a:"Найди богатого спонсора среди друзей", b:"Повысь цену на билеты"},
+  {q:"Ты нашёл странную и возможно ценную вещь. Что с ней сделаешь?", a:"Отдам тому, кому она может пригодиться", b:"Продам"},
+  {q:"Нужно принять важное решение. Как ты обычно это делаешь?", a:"Просчитываю все варианты заранее", b:"Доверяю интуиции"},
+  // 26-38
+  {q:"Аккаунт друга взломали и требуют деньги за разблокировку. Что посоветуешь?", a:"Найди крутого хакера — пусть атакует в ответ", b:"Заплати — это быстрее"},
+  {q:"Знакомый случайно стал экспертом в чём-то и теперь к нему валят люди, но он уходит. Как помочь?", a:"Научу их базовым вещам самостоятельно", b:"Помогу найти другого специалиста"},
+  {q:"Друг зовёт тебя на встречу сообщества, которое тебя не интересует. Как реагируешь?", a:"Ладно, схожу — друг же позвал", b:"Только если там будут плюшки"},
+  {q:"Знакомый уходит в отпуск на родину. Ты чувствуешь...", a:"Завидую — хочу тоже в отпуск", b:"Попрошу привезти что-нибудь вкусного"},
+  {q:"Твой знакомый хочет повышения, но это зависит от чужого решения. Он рассчитывает на тебя. Что делаешь?", a:"Попробую поговорить с нужным человеком", b:"Подбодрю словами — больше ничего не могу"},
+  {q:"Коллега прогуливает работу и развлекается, пока ты пашешь за двоих. Что делаешь?", a:"Сфоткаю и отправлю начальнику", b:"Брошу работу и присоединюсь"},
+  {q:"Среди знакомых образовались два враждующих лагеря. Как их помирить?", a:"Предложу всем сесть и спокойно поговорить", b:"Пусть дерутся — победит сильнейший"},
+  {q:"Ты видишь животное в ловушке — ему явно нужна помощь. Что делаешь?", a:"Помогу — вытащу из ловушки", b:"Лучше не связываться — ухожу"},
+  {q:"Ты нашёл лекарство с надписью «лечит всё, но есть побочные эффекты». Что сделаешь?", a:"Сначала изучу все возможные побочки", b:"Проверю на ком-нибудь"},
+  {q:"Видишь, как кто-то продаёт секретную информацию посторонним. Что делаешь?", a:"Сообщу куда следует — за это ещё и награду дают", b:"Остановлю его любым способом"},
+  {q:"Видишь, что кто-то вот-вот попадёт в мошенническую ловушку. Что делаешь?", a:"Предупрежу — это засада!", b:"Понаблюдаю — интересно, чем закончится"},
+  {q:"Встречаешь потерянного ребёнка. Что делаешь?", a:"Отведу к полиции или властям", b:"Постараюсь найти его семью сам"},
+  {q:"В кафе посетитель грубит работнику, а тот ничего не может сделать. Что предпримешь?", a:"Попрошу его успокоиться", b:"Не буду вмешиваться — не моё дело"},
+  // 39-50
+  {q:"Твой знакомый застрял в странной ситуации и не может выбраться. Что делаешь?", a:"Войду и помогу ему выбраться", b:"Пусть сам разбирается — это его проблема"},
+  {q:"Группа людей наезжает на одного, но он сам просит тебя не вмешиваться. Что делаешь?", a:"Ладно, прохожу мимо — он сам так хочет", b:"Всё равно вмешаюсь — это несправедливо"},
+  {q:"Тебя приглашают вступить в сообщество с регулярными встречами. Что думаешь?", a:"Ладно, приглашу своих — вместе веселее", b:"Пустая трата времени, откажусь"},
+  {q:"Незнакомые люди спрашивают у тебя дорогу в незнакомом месте. Ты чувствуешь...", a:"Вы обратились по адресу — я здесь как рыба в воде", b:"Ой, я сам тут не очень ориентируюсь"},
+  {q:"Ты нашёл чужой кошелёк с деньгами. Что делаешь?", a:"Верну владельцу — совесть важнее", b:"Деньги возьму, кошелёк оставлю на месте"},
+  {q:"Тебе нужно нарушить обещание, чтобы помочь близкому человеку. Что выберешь?", a:"Нарушу — верность людям важнее слов", b:"Держу слово — обещание есть обещание"},
+  {q:"Ты заблудился вместе с кем-то незнакомым. Что делаешь?", a:"У меня есть карта — разберёмся", b:"Доверюсь интуиции — куда-нибудь выйдем"},
+  {q:"Как ты думаешь, как надо работать с людьми в сфере услуг?", a:"Ко всем одинаково — без исключений", b:"Нужно чувствовать каждого индивидуально"},
+  {q:"На улице два человека буквально дерутся. Что делаешь?", a:"Разнимаю — насилие ничего не решит", b:"Ввязываюсь — втроём веселее"},
+  {q:"Тебе осталось в здании нажать кнопку. Что сделаешь?", a:"Нажимаю — я обещал", b:"Отказываюсь и сообщаю куда надо"},
+  {q:"Ты застрял в чужом сне посреди горящего города. Что делаешь?", a:"Жду на месте — меня найдут", b:"Сам выбираюсь из этого хаоса"},
+  {q:"Ты видишь список уволенных сотрудников — они ещё не знают. Что делаешь?", a:"Предупреждаю — пусть готовятся", b:"Отказываюсь выполнять — никого не уволю"},
+];
+
+// ===== SCORING MAP =====
+// 0=Исследователь, 1=Бесхитростный, 2=Вестник Моря, 3=Танцовщица, 4=Ночной Странник, 5=Вестник Космоса, 6=Перелётная, 7=Маяк, 8=Страж
+const scoreMap = [
+  [0,4],[8,6],[5,1],[6,7],[1,7],[0,4],[5,4],[8,6],[4,2],[7,8],
+  [7,8],[6,2],[5,8],[0,1],[1,5],[1,7],[0,2],[2,8],[7,6],[0,6],
+  [7,7],[3,2],[5,2],[1,6],[4,3],[4,2],[1,5],[1,6],[3,1],[5,3],
+  [0,6],[1,7],[1,4],[4,6],[5,7],[7,4],[5,1],[1,8],[1,7],[3,0],
+  [6,8],[0,6],[8,1],[4,3],[0,3],[7,5],[1,7],[2,5],[8,7],[1,7],
+];
+
+// ===== RESULTS =====
+const results = [
+  {
+    id:0, name:"Исследователь звёзд", icon:"🌟",
+    traits:["Идеалист","Ответственный","Перфекционист"],
+    desc:"Ты идеалист, который стремится к порядку и постоянно работает над собой. Ты придерживаешься собственных стандартов и веришь, что мир можно сделать лучше — шаг за шагом.",
+  },
+  {
+    id:1, name:"Бесхитростный, преследующий свет", icon:"☀️",
+    traits:["Щедрый","Чуткий","Дружелюбный"],
+    desc:"Ты щедрый и открытый человек, которому легко доверяют. Бескорыстие — твоя сила, дружба — главная ценность, а помощь другим — настоящая мотивация двигаться вперёд.",
+  },
+  {
+    id:2, name:"Вестник Моря Звёзд", icon:"🚀",
+    traits:["Амбициозный","Упорный","Целеустремлённый"],
+    desc:"Ты веришь, что нет ничего недостижимого. Трудности для тебя — не преграды, а доказательства ценности результата. Ты никогда не останавливаешься на пути к высоким целям.",
+  },
+  {
+    id:3, name:"Звёздная Танцовщица на мысе", icon:"🎵",
+    traits:["Эмоциональный","Творческий","Свободный"],
+    desc:"Ты — необыкновенная личность с богатым внутренним миром. Ты тонко понимаешь чувства других, ценишь свободу и индивидуальность, а твоё творческое самовыражение не знает границ.",
+  },
+  {
+    id:4, name:"Долгий Ночной Странник", icon:"🔭",
+    traits:["Рациональный","Наблюдательный","Независимый"],
+    desc:"Ты мыслишь аналитически и любишь докапываться до сути вещей. Тебя притягивают знания, ты ценишь независимость и чувствуешь себя в своей стихии, исследуя неизведанное.",
+  },
+  {
+    id:5, name:"Вестник Космоса", icon:"🛡️",
+    traits:["Надёжный","Ответственный","Командный игрок"],
+    desc:"На тебя можно положиться. Ты — тот человек, который всегда рядом, когда нужно. Ты умеешь планировать, заботишься о других и уверенно держишься даже в неопределённости.",
+  },
+  {
+    id:6, name:"Перелётная птица", icon:"🦅",
+    traits:["Свободный дух","Энергичный","Оптимистичный"],
+    desc:"Ты живёшь настоящим и видишь возможности там, где другие видят хаос. Быстро думаешь, легко адаптируешься и веришь, что впереди тебя ждёт что-то ещё более крутое.",
+  },
+  {
+    id:7, name:"Маяк Просвещения", icon:"💫",
+    traits:["Решительный","Волевой","Вдохновляющий"],
+    desc:"Ты — сильная личность, которая знает, что делать. Ты прагматичен, решителен и действуешь быстро. Люди тянутся к тебе, потому что ты умеешь вести за собой.",
+  },
+  {
+    id:8, name:"Страж Времени", icon:"⏳",
+    traits:["Стабильный","Мягкий","Принимающий"],
+    desc:"Ты — тихая сила. Принимаешь жизнь такой, какая она есть, умеешь слушать и понимать других. Твоё присутствие создаёт гармонию вокруг, и люди чувствуют себя рядом с тобой спокойно.",
+  },
+];
+
+// ===== STATE =====
+let current = 0;
+let selected = null;
+let scores = new Array(9).fill(0);
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startQuiz() {
+  current = 0;
+  selected = null;
+  scores = new Array(9).fill(0);
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const card = document.getElementById('quiz-card');
+  card.classList.remove('q-transition');
+  void card.offsetWidth;
+  card.classList.add('q-transition');
+
+  const q = questions[current];
+  const pct = ((current + 1) / 50 * 100).toFixed(0);
+
+  document.getElementById('prog-count').textContent = `${current+1} / 50`;
+  document.getElementById('prog-bar').style.width = pct + '%';
+  document.getElementById('q-num').textContent = 'ВОПРОС ' + String(current+1).padStart(2,'0');
+  document.getElementById('q-text').textContent = q.q;
+
+  const wrap = document.getElementById('options-wrap');
+  wrap.innerHTML = `
+    <button class="option-btn" onclick="selectOpt(this, 'a')">
+      <span class="option-letter">A</span>${q.a}
+    </button>
+    <button class="option-btn" onclick="selectOpt(this, 'b')">
+      <span class="option-letter">B</span>${q.b}
+    </button>
+  `;
+
+  selected = null;
+  const btn = document.getElementById('btn-next');
+  btn.classList.remove('visible');
+  btn.textContent = current === 49 ? 'ПОЛУЧИТЬ РЕЗУЛЬТАТ ✦' : 'СЛЕДУЮЩИЙ ✦';
+}
+
+function selectOpt(el, opt) {
+  document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  selected = opt;
+  document.getElementById('btn-next').classList.add('visible');
+}
+
+function nextQuestion() {
+  if (selected === null) return;
+
+  const map = scoreMap[current];
+  const typeIdx = selected === 'a' ? map[0] : map[1];
+  scores[typeIdx]++;
+
+  if (current < 49) {
+    current++;
+    selected = null;
+    renderQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function showResults() {
+  showScreen('screen-loading');
+  setTimeout(() => {
+    const maxScore = Math.max(...scores);
+    const winIdx = scores.indexOf(maxScore);
+    const res = results[winIdx];
+
+    document.getElementById('res-icon').textContent = res.icon;
+    document.getElementById('res-type').textContent = res.name;
+
+    // traits
+    const traitsWrap = document.getElementById('res-traits');
+    traitsWrap.innerHTML = res.traits.map(t => `<span class="trait-tag">${t}</span>`).join('');
+
+    // desc
+    document.getElementById('res-desc').innerHTML = res.desc;
+
+    // stars (5 random stars animated)
+    const starsWrap = document.getElementById('res-stars');
+    starsWrap.innerHTML = Array(7).fill(0).map((_,i) => `<div class="score-star" style="animation-delay:${i*0.08}s"></div>`).join('');
+
+    showScreen('screen-result');
+  }, 2000);
+}
+
+function retryQuiz() {
+  showScreen('screen-intro');
+}
+</script>
+</body>
+</html>
